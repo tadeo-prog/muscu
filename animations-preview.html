@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galerie des animations</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="rig.css">
+  <style>
+    :root { --page: #f4f4f4; --carte: #e8e9eb; --texte: #111; }
+    :root[data-theme="sombre"] { --page: #111; --carte: #1d1e21; --texte: #f2f2f2; }
+    body { margin: 0; padding: 12px; font-family: system-ui, sans-serif; background: var(--page); color: var(--texte); }
+    h1 { text-align: center; font-size: 1.2rem; margin: 4px 0; }
+    p { text-align: center; margin: 6px 0; }
+    button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #8886; background: var(--carte); color: inherit; }
+    button.actif { background: #ff3b30; color: #fff; }
+    nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+    .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 45%), 1fr)); gap: 8px; max-width: 1200px; margin: auto; }
+    figure { margin: 0; background: var(--carte); border-radius: 14px; padding: 6px; text-align: center; cursor: pointer; border: 3px solid transparent; }
+    figure.gene { border-color: #ff9f0a; }
+    figcaption { font-weight: 600; font-size: .85rem; }
+    .fixe { display: flex; }
+    dialog { border: 0; border-radius: 18px; padding: 12px; width: min(560px, 92vw); background: var(--carte); color: var(--texte); }
+    dialog::backdrop { background: #000a; }
+    dialog .boite { max-height: 62vh; aspect-ratio: 1; margin: auto; }
+    .ligne { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .ligne input[type=range] { flex: 1; }
+    #bilan { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Les 21 animations</h1>
+  <p>Rouge = muscle principal · Orange = muscle qui aide<br>Touche une animation pour la voir en grand.</p>
+  <nav id="filtres"></nav>
+  <div class="grille" id="grille"></div>
+  <p id="bilan"></p>
+
+  <dialog id="grand">
+    <h1 id="titre"></h1>
+    <div class="boite" id="boite"></div>
+    <div class="ligne"><button id="pause">Pause</button><span>A</span><input type="range" id="curseur" min="0" max="100" value="0"><span>B</span></div>
+    <div class="ligne"><label><input type="checkbox" id="gene"> Celle-ci me dérange</label></div>
+    <div class="ligne"><button id="avant">◀ Précédente</button><button id="fermer">Fermer</button><button id="apres">Suivante ▶</button></div>
+  </dialog>
+
+  <script src="rig.js"></script>
+  <script src="anim.js"></script>
+  <script src="exos-anim.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    // Les numéros cochés sont gardés à part, sans toucher aux données de l'appli
+    let genes = [];
+    try { genes = JSON.parse(localStorage.getItem("muscu-avis")) || []; } catch {}
+    const cartes = new Map();
+    let courant = 0, lecteur = null;
+
+    for (const exo of EXOS_ANIM) {
+      const fig = document.createElement("figure");
+      fig.tabIndex = 0;
+      fig.innerHTML = `<div></div><figcaption>${exo.num}. ${exo.nom}</figcaption>`;
+      el("grille").appendChild(fig);
+      ANIM.monter(fig.firstChild, exo);
+      fig.onclick = () => ouvrir(EXOS_ANIM.indexOf(exo));
+      fig.onkeydown = (e) => { if (e.key === "Enter") fig.click(); };
+      cartes.set(exo.num, fig);
+    }
+
+    function bilan() {
+      for (const [num, fig] of cartes) fig.classList.toggle("gene", genes.includes(num));
+      el("bilan").textContent = genes.length ? "À corriger : " + genes.join(", ") : "Aucune cochée pour l'instant.";
+    }
+
+    function ouvrir(i) {
+      courant = (i + EXOS_ANIM.length) % EXOS_ANIM.length;
+      const exo = EXOS_ANIM[courant];
+      el("titre").textContent = `${exo.num}. ${exo.nom}`;
+      el("boite").innerHTML = "";
+      if (!el("grand").open) el("grand").showModal();
+      lecteur = ANIM.monter(el("boite"), exo);
+      el("pause").textContent = "Pause";
+      el("curseur").value = 0;
+      el("gene").checked = genes.includes(exo.num);
+    }
+
+    el("pause").onclick = () => {
+      if (lecteur.enPause) { lecteur.lire(); el("pause").textContent = "Pause"; }
+      else { lecteur.pause(); el("pause").textContent = "Lecture"; }
+    };
+    el("curseur").oninput = () => { lecteur.aller(el("curseur").value / 100); el("pause").textContent = "Lecture"; };
+    el("gene").onchange = () => {
+      const num = EXOS_ANIM[courant].num;
+      genes = genes.filter((n) => n !== num);
+      if (el("gene").checked) genes.push(num);
+      genes.sort((a, b) => a - b);
+      localStorage.setItem("muscu-avis", JSON.stringify(genes));
+      bilan();
+    };
+    el("avant").onclick = () => ouvrir(courant - 1);
+    el("apres").onclick = () => ouvrir(courant + 1);
+    el("fermer").onclick = () => el("grand").close();
+
+    // Filtres par bloc : A = 1 à 7, B = 8 à 14, C = 15 à 21
+    for (const [nom, min, max] of [["Tout", 1, 21], ["Bloc A", 1, 7], ["Bloc B", 8, 14], ["Bloc C", 15, 21]]) {
+      const b = document.createElement("button");
+      b.textContent = nom;
+      if (nom === "Tout") b.className = "actif";
+      b.onclick = () => {
+        for (const autre of el("filtres").children) autre.classList.toggle("actif", autre === b);
+        for (const [num, fig] of cartes) fig.hidden = num < min || num > max;
+      };
+      el("filtres").appendChild(b);
+    }
+    bilan();
+  </script>
+</body>
+</html>

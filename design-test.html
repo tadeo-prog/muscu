@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Essais de design</title>
+  <script>
+    // ?p=a ou b : une proposition en plein écran. &t=clair ou sombre force le thème.
+    const q = new URLSearchParams(location.search), sombre = matchMedia("(prefers-color-scheme: dark)");
+    const theme = () => document.documentElement.dataset.theme = q.get("t") || (sombre.matches ? "sombre" : "clair");
+    theme(); sombre.addEventListener("change", theme);
+  </script>
+  <link rel="stylesheet" href="rig.css">
+  <style>
+    :root { --fond: #f2f2f7; --carte: #fff; --texte: #000; --gris: #636368; }
+    :root[data-theme="sombre"] { --fond: #000; --carte: #1c1c1e; --texte: #fff; --gris: #98989f; }
+    .a { --accent: #0066d6; }
+    .b { --accent: #5b47d1; }
+    :root[data-theme="sombre"] .b { --accent: #6e5ae6; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+    body { margin: 0; background: var(--fond); color: var(--texte); font-family: system-ui, sans-serif; }
+
+    /* ---------- Un écran « Pendant la série » ---------- */
+    .ecran { height: 100dvh; display: flex; flex-direction: column; text-align: center;
+      padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 12px);
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .anim { flex: 1; min-height: 0; overflow: hidden; }
+    .anim .lecteur, .anim svg { width: 100%; height: 100%; }
+    .chrono { font-family: ui-rounded, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+      font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+    button { border: 0; font: inherit; font-weight: 600; font-size: 1.25rem; color: #fff; background: var(--accent);
+      touch-action: manipulation; transition: transform 100ms ease-out, opacity 100ms ease-out; }
+    button:active { transform: scale(.97); opacity: .85; }
+    .conseil { color: var(--gris); font-size: 1rem; line-height: 1.4; margin: 0; min-height: 2.8em;
+      display: flex; align-items: center; justify-content: center; }
+
+    /* A « Carte » : l'animation dans une carte, calme, comme dans Santé */
+    .a .anim { background: var(--carte); border-radius: 28px; }
+    .a .chrono { font-size: 6rem; margin: 28px 0 24px; }
+    .a button { min-height: 62px; border-radius: 18px; }
+    .a .conseil { margin-top: 24px; }
+
+    /* B « Plein écran » : pas de carte, chrono géant, bouton rond sous le pouce, comme dans Minuteur */
+    .b .anim { margin: 0 -20px; }
+    .b .chrono { font-size: 8.5rem; font-weight: 600; margin: 8px 0 20px; }
+    .b button { min-height: 80px; border-radius: 999px; font-size: 1.35rem; }
+    .b .conseil { margin-top: 16px; }
+
+    /* ---------- Vue d'ensemble ---------- */
+    .choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px; }
+    .choix a { display: block; color: inherit; text-decoration: none; text-align: center; font-weight: 600; }
+    .cadre { width: 236px; height: 511px; margin-top: 8px; border-radius: 28px; overflow: hidden; border: 1px solid #8885; }
+    iframe { width: 393px; height: 852px; border: 0; transform: scale(.6); transform-origin: 0 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <script src="rig.js"></script>
+  <script src="anim.js"></script>
+  <script src="exos-anim.js"></script>
+  <script src="animations.js"></script>
+  <script>
+    const p = q.get("p");
+    if (p === "a" || p === "b") {
+      // ontouchstart="" : sans lui, iOS n'affiche pas l'effet d'appui (:active)
+      document.body.innerHTML = `<div class="ecran ${p}" ontouchstart="">
+        <div class="anim">${visuel({ id: "curl-biceps" })}</div>
+        <div class="chrono" id="chrono">0:24</div>
+        <button>C'est bon, j'ai fini</button>
+        <p class="conseil">Garde les coudes collés au corps</p></div>`;
+      monterAnimations();
+      let s = 24;
+      setInterval(() => { s++; document.getElementById("chrono").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000);
+    } else {
+      document.body.innerHTML = '<div class="choix">' + [["a", "clair"], ["a", "sombre"], ["b", "clair"], ["b", "sombre"]].map(([n, t]) =>
+        `<a href="?p=${n}">${n.toUpperCase()} · ${n === "a" ? "Carte, bleu" : "Plein écran, violet"} · ${t}
+          <div class="cadre"><iframe src="?p=${n}&t=${t}" title="${n} ${t}"></iframe></div></a>`).join("") + "</div>";
+    }
+  </script>
+</body>
+</html>

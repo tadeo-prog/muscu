@@ -1,0 +1,38 @@
+/* Couleurs du personnage, en variables pour les thèmes clair et sombre */
+:root {
+  --corps-fond: #34373d; --muscle: #62666e; --muscle-clair: #747982; --muscle-sombre: #51555c; --muscle-trait: #2b2e33;
+  --rouge: #ff3b30; --rouge-clair: #ff6b61; --rouge-sombre: #c9241b;
+  --orange: #ff9f0a; --orange-clair: #ffbb4d; --orange-sombre: #d47c00; --sol: #b9bcc2;
+}
+  :root[data-theme="sombre"] { --corps-fond: #4a4e55; --muscle: #757a83; --muscle-clair: #8a9099; --muscle-sombre: #62676f; --muscle-trait: #33363c; --sol: #55595f; }
+
+.perso { display: block; width: 100%; height: auto; }
+.perso .peau { fill: var(--corps-fond); stroke: var(--muscle-trait); stroke-width: 1.2; }
+.perso .mu .b { fill: var(--muscle); stroke: var(--muscle-trait); stroke-width: 0.9; }
+.perso .mu .c { fill: var(--muscle-clair); }
+.perso .mu .f { fill: var(--muscle-sombre); }
+.perso .mu.rouge .b { fill: var(--rouge); }
+.perso .mu.rouge .c { fill: var(--rouge-clair); }
+.perso .mu.rouge .f { fill: var(--rouge-sombre); }
+/* muscle secondaire : orange */
+.perso .mu.second .b { fill: var(--orange); }
+.perso .mu.second .c { fill: var(--orange-clair); }
+.perso .mu.second .f { fill: var(--orange-sombre); }
+.perso .fond { filter: brightness(.72); }
+/* contour épais autour du bras de devant : il se détache du torse */
+.perso .devant .peau { stroke: var(--muscle-trait); stroke-width: 3.5; paint-order: stroke; }
+/* de face, les bras qui passent devant le torse sont éclaircis */
+.perso .devant.clair { filter: brightness(1.3); }
+.perso .doigts { fill: none; stroke: var(--muscle-trait); stroke-width: 1; }
+.perso .banc { stroke: var(--banc); stroke-linecap: round; fill: none; }
+.perso .banc-pied { stroke: var(--banc-pied); stroke-linecap: round; }
+:root { --banc: #9aa0a9; --banc-pied: #6d727a; }
+:root[data-theme="sombre"] { --banc: #5b6069; --banc-pied: #43474e; }
+.perso .sol { stroke: var(--sol); stroke-width: 2; stroke-linecap: round; }
+
+/* Haltères */
+:root { --disque: #2a2d31; --disque-bord: #15171a; --metal: #b9bec6; }
+:root[data-theme="sombre"] { --disque: #41454c; --disque-bord: #a9afb8; --metal: #d5d9de; }
+.perso .disque { fill: var(--disque); stroke: var(--disque-bord); stroke-width: 1.5; }
+.perso .metal { fill: var(--metal); stroke: var(--disque-bord); stroke-width: .8; }
+.perso.effort .mu.rouge { filter: brightness(1.12) saturate(1.2); }

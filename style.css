@@ -1,0 +1,276 @@
+/* Thème : theme.js pose data-theme="clair" ou "sombre" selon le réglage de l'iPhone */
+
+/* ---------- Les réglages du design : change une valeur ici, toute l'appli suit ---------- */
+:root {
+  /* couleurs (sombre). Le rouge est réservé au muscle dans les animations : jamais ici. */
+  --fond: #000; --carte: #1c1c1e; --texte: #fff; --discret: #98989f; --bord: #38383a; --bande: #2c2c2e;
+  --accent: #0a74e8; --sur-accent: #fff; --fini: #248a3d; --conseil: #98989f; --conseil-favori: #e5e5ea;
+  color-scheme: dark;
+  /* tailles de texte */
+  --t-petit: .95rem; --t-base: 1.0625rem; --t-bouton: 1.25rem; --t-titre: 1.75rem; --t-chrono: 6rem;
+  /* espacements et arrondis */
+  --e1: 8px; --e2: 16px; --e3: 24px; --rayon: 18px; --rayon-carte: 28px;
+  /* chiffres arrondis de l'iPhone */
+  --chiffres: ui-rounded, system-ui, sans-serif;
+}
+:root[data-theme="clair"] {
+  --fond: #f2f2f7; --carte: #fff; --texte: #000; --discret: #636368; --bord: #d8d8dc; --bande: #e3e3e9;
+  --accent: #0066d6; --conseil: #636368; --conseil-favori: #1c1c1e;
+  color-scheme: light;
+}
+
+/* ---------- Réglages « vraie appli iPhone » ---------- */
+/* touch-action: manipulation = pas de zoom au double-tap, mais les appuis rapides restent comptés */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+html, body { margin: 0; min-height: 100dvh; background: var(--fond); color: var(--texte);
+  font-family: system-ui, -apple-system, sans-serif; font-size: var(--t-base); }
+body { overscroll-behavior: none; }
+/* un appui long ne sélectionne pas le texte des boutons ni des écrans de séance */
+button, label, .seance, .carte, .exo, .choix, .roulette-cadre {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- Transitions entre écrans (sans rebond, moins de 300 ms) ---------- */
+.voile { position: fixed; inset: 0; overflow: hidden; z-index: 10; pointer-events: none;
+  animation: 280ms cubic-bezier(.32, .72, 0, 1) both; }
+.voile.entre { animation-name: arrive-de-droite; }
+.voile.avance { animation-name: part-a-gauche; }
+.voile.recule { animation-name: repart-a-droite; }
+.voile.fondu { animation: 180ms ease-out both disparait; }
+@keyframes arrive-de-droite { from { transform: translateX(100%); } }
+@keyframes repart-a-droite { to { transform: translateX(100%); } }
+@keyframes part-a-gauche { to { transform: translateX(-25%); } }
+@keyframes disparait { to { opacity: 0; } }
+
+/* Marges de sécurité pour l'encoche et la barre du bas de l'iPhone */
+#app { max-width: 600px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 110px); }
+
+h1 { font-size: 2.1rem; letter-spacing: -.02em; margin: var(--e1) 0 var(--e3); }
+h2 { font-size: var(--t-petit); margin: var(--e3) var(--e2) var(--e1); color: var(--discret); font-weight: 600; }
+.discret { color: var(--discret); font-size: var(--t-petit); }
+
+.carte { display: block; width: 100%; text-align: left; background: var(--carte); color: inherit;
+  border: 0; border-radius: var(--rayon); padding: 18px; margin-bottom: 12px; font: inherit; }
+.carte b { font-size: var(--t-bouton); display: block; margin-bottom: 4px; }
+
+.btn { display: block; width: 100%; min-height: 62px; padding: var(--e2); border: 0; border-radius: var(--rayon);
+  font: inherit; font-size: var(--t-bouton); font-weight: 600; background: var(--accent); color: var(--sur-accent); }
+.btn.secondaire { background: var(--carte); color: var(--texte); }
+.btn[disabled] { opacity: .4; }
+
+/* Tout ce qui se touche réagit dès que le doigt se pose */
+button, .btn { transition: transform 100ms ease-out, opacity 100ms ease-out; }
+button:active, label.btn:active { transform: scale(.97); opacity: .8; }
+
+.retour { background: none; border: 0; color: var(--accent); font: inherit; font-size: 1.05rem; padding: 6px 0; }
+
+/* Liste façon Réglages iPhone : un seul bloc arrondi, des traits fins entre les lignes */
+.liste { background: var(--carte); border-radius: var(--rayon); overflow: hidden; }
+.liste > * + * { border-top: .5px solid var(--bord); }
+
+/* Accueil : les trois blocs */
+.bloc { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e2); margin-bottom: var(--e2); }
+.bloc .lettre { flex: none; width: 72px; height: 72px; border-radius: var(--rayon); background: var(--fond);
+  display: flex; align-items: center; justify-content: center; font-family: var(--chiffres); font-size: 2.75rem; font-weight: 700; }
+.bloc b, .bloc .discret { display: block; }
+.bloc b { line-height: 1.3; }
+/* « Je choisis mes exos », poids, sauvegarde : plus discrets */
+.menu { margin-top: var(--e3); }
+.menu button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 var(--e2);
+  background: none; border: 0; border-radius: 0; font: inherit; color: var(--texte); text-align: left; }
+.menu button + button { border-top: .5px solid var(--bord); }
+.menu button::after { content: ""; width: 8px; height: 8px; border: solid var(--discret); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.menu button:active { transform: none; background: var(--bande); }
+
+/* Ligne d'exercice */
+.exo { display: flex; align-items: center; gap: 12px; padding: 12px var(--e2); }
+.exo.saute { opacity: .35; }
+.exo .icone { width: 44px; text-align: center; }
+.exo .infos { flex: 1; min-width: 0; }
+.exo .nom { font-weight: 600; line-height: 1.3; }
+.exo .detail { color: var(--discret); font-size: var(--t-petit); margin-top: 2px; }
+.securite { color: var(--discret); font-size: .8rem; }
+
+/* Réglage du poids : - 6 kg + */
+.poids { display: flex; align-items: center; gap: 6px; }
+.poids button { width: 40px; height: 40px; border-radius: 12px; border: 0;
+  background: var(--fond); color: var(--texte); font-size: 1.4rem; }
+.poids span { min-width: 52px; text-align: center; font-weight: 700; }
+.passer { background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--t-petit); padding: 10px 0 0; min-height: 36px; }
+
+/* Case à cocher grande (écran "Je choisis mes exos") */
+.choix { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px var(--e2); }
+.choix input { flex: none; width: 24px; height: 24px; accent-color: var(--accent); }
+
+/* Barre fixe en bas : verre dépoli, la liste défile dessous */
+.bas { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background: color-mix(in srgb, var(--fond) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.bas .btn { max-width: 600px; margin: 0 auto; }
+@media (prefers-reduced-transparency: reduce) { .bas { background: var(--fond); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---------- Écrans de séance ---------- */
+.seance { text-align: center; }
+.seance .titre { font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: var(--e1) 0 2px; }
+.seance .grandicone { font-size: 4rem; margin: 6px 0; }
+.seance .info { color: var(--discret); font-size: var(--t-petit); margin: 4px 0; }
+.seance .consigne { font-size: var(--t-base); line-height: 1.4; margin: var(--e2) 0; }
+.chrono, .cd, .compte, .gros, .poidsgrand span, .roulette .v {
+  font-family: var(--chiffres); font-variant-numeric: tabular-nums; }
+.chrono { font-size: var(--t-chrono); font-weight: 700; letter-spacing: -.02em; margin: var(--e3) 0; line-height: 1; }
+.compte { font-size: 12rem; font-weight: 700; margin: 80px 0; line-height: 1; color: var(--accent); }
+.rangee { display: flex; gap: 10px; margin: 12px 0; }
+.rangee .btn { min-height: 56px; padding: 14px; font-size: var(--t-base); }
+.lien { background: none; border: 0; color: var(--discret); font: inherit; padding: 12px; }
+
+/* "Poids × reps" annoncé par l'appli : ce qu'on lit à bout de bras */
+.gros { font-size: clamp(3.5rem, 18vw, 4.75rem); font-weight: 700; letter-spacing: -.02em; margin: var(--e2) 0 var(--e1); line-height: 1.05; }
+.gros small { font-size: 1.75rem; font-weight: 600; color: var(--discret); }
+.banc { color: var(--discret); font-size: var(--t-petit); margin: 0; }
+/* Avant la série : l'animation rétrécit pour que tout tienne, même avec un nom d'exo sur deux lignes */
+#app:has(.avant) { padding-bottom: calc(env(safe-area-inset-bottom) + 48px); }
+.avant { display: flex; flex-direction: column;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 64px); }
+.avant .anim { flex: 1 1 0; height: auto; min-height: 120px; max-height: 330px; margin: var(--e1) 0; }
+
+/* Pendant la série : l'animation prend la place qui reste, le reste est en bas */
+#app:has(.serie) { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.serie { display: flex; flex-direction: column;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px); }
+.serie .anim { flex: 1; height: auto; max-height: none; min-height: 0; margin: 0; border-radius: var(--rayon-carte); }
+.serie .chrono { margin: 28px 0 var(--e3); }
+/* Conseil : loin du bouton, pour ne pas l'appuyer en double-tapant */
+.conseil { margin: var(--e2) 0 0; padding: 14px 8px; min-height: 4.5em; color: var(--conseil); font-size: var(--t-petit); line-height: 1.4;
+  cursor: pointer; -webkit-user-select: none; user-select: none; }
+.conseil.favori { color: var(--conseil-favori); }
+.conseil.favori::after { content: "\00a0★"; }
+
+/* Repos */
+.repos .cd { margin-top: var(--e3); }
+.repos .chrono { font-size: 7.5rem; margin: var(--e1) 0; }
+.cd { height: 2.4rem; font-size: 2rem; font-weight: 700; margin: 6px 0; }
+
+/* « Reprendre la séance » (action principale) avec « Arrêter » à droite */
+.reprise { display: flex; gap: 8px; align-items: stretch; margin-bottom: 4px; }
+.reprise .carte { margin: 0; background: var(--accent); color: var(--sur-accent); }
+.reprise .carte .discret { color: inherit; opacity: .85; }
+.reprise .stop { width: auto; flex: none; text-align: center; font-weight: 700; background: var(--carte); color: var(--accent); padding: 18px 14px; }
+
+/* Liste d'échauffement */
+.echauffement { list-style: none; padding: 0; margin: var(--e2) 0 var(--e3); font-size: 1.15rem;
+  background: var(--carte); border-radius: var(--rayon); }
+.echauffement li { padding: var(--e2); }
+.echauffement li + li { border-top: .5px solid var(--bord); }
+
+/* Bandeau « Mettre à jour » et rappel d'export */
+.bandeau { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--carte);
+  border-radius: var(--rayon); padding: 10px 14px; margin-bottom: 12px; }
+.bandeau button:not(.btn) { background: var(--accent); color: var(--sur-accent); border: 0; border-radius: 10px; padding: 8px 12px; font: inherit; }
+.bandeau.rappel { display: block; text-align: center; font-weight: 700; margin-top: 12px; }
+.bandeau .btn.secondaire { background: var(--fond); }
+
+/* "Arrêter la séance" : gris, petit, collé tout en bas */
+.arreter { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 4px);
+  background: none; border: 0; color: var(--discret); opacity: .55; font: inherit; font-size: .8rem; padding: 10px 20px; white-space: nowrap; }
+.arreter:active { transform: translateX(-50%) scale(.97); }
+
+/* Poids avant l'exo : grand réglage - 6 kg + */
+.poidsgrand { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0; }
+.poidsgrand button { width: 64px; height: 64px; border-radius: var(--rayon); border: 0;
+  background: var(--carte); color: var(--texte); font-size: 2rem; }
+.poidsgrand span { min-width: 140px; font-size: 3.5rem; font-weight: 700; }
+
+/* Repos terminé : tout l'écran passe au vert, le bouton devient blanc */
+html.repos-fini[data-theme] {
+  --fond: var(--fini); --texte: #fff; --discret: #e3f7e8; --carte: rgba(255, 255, 255, .2);
+  --accent: #fff; --sur-accent: #14602a; }
+html.repos-fini, html.repos-fini body { background: var(--fini); color: #fff; }
+
+/* En thème clair, l'heure et la batterie de l'iPhone restent écrites en blanc : bande sombre derrière */
+html[data-theme="clair"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top); background: #000; z-index: 20; }
+html.repos-fini[data-theme="clair"] body::before { background: var(--fini); }
+
+/* Roulette comme le réveil iPhone : bande au centre, les autres nombres s'estompent */
+.roulette-cadre { position: relative; width: 160px; margin: 10px auto; }
+.roulette-cadre::before { content: ""; position: absolute; left: 0; right: 0; top: 88px; height: 44px;
+  background: var(--bande); border-radius: 10px; pointer-events: none; }
+.roulette { position: relative; height: 220px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+.roulette::-webkit-scrollbar { display: none; }
+.roulette .pad { height: 88px; }
+.roulette .v { height: 44px; line-height: 44px; text-align: center; scroll-snap-align: center;
+  scroll-snap-stop: always; font-size: 1.25rem; color: var(--discret); }
+.roulette .v.d1 { font-size: 1.6rem; }
+.roulette .v.d0 { font-size: 2.4rem; font-weight: 700; color: var(--texte); }
+/* "reps" à droite du chiffre central de la roulette */
+.roulette-cadre .unite { position: absolute; top: 88px; height: 44px; line-height: 44px; left: 112px;
+  font-size: 1.2rem; font-weight: 600; color: var(--discret); z-index: 1; pointer-events: none; }
+
+.bilan .exo { text-align: left; }
+.bilan h1 { margin-bottom: 4px; }
+
+/* Animation du bonhomme */
+.anim { height: 34dvh; min-height: 170px; max-height: 300px; margin: 12px 0; border-radius: var(--rayon-carte);
+  background: var(--carte); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.anim span { font-size: 5rem; }
+.anim svg { width: 100%; height: 100%; }
+.anim .lecteur, .anim .fixe { width: 100%; height: 100%; }
+.anim .fixe { display: flex; }
+
+/* ---------- V2 ---------- */
+.technique { font-weight: 700; margin: 8px 0 14px; }
+.ressentis { display: flex; gap: 8px; }
+.ressentis .btn { padding: 22px 4px; }
+.ressentis small { display: block; font-size: .7rem; font-weight: 500; opacity: .75; margin-top: 4px; }
+
+/* Roulettes côte à côte ("Changer", poids de corps) */
+.colonnes { display: flex; gap: 6px; margin: 10px 0 16px; justify-content: center; }
+.colonnes .col { flex: 1; min-width: 0; }
+.colonnes .roulette-cadre { width: 100%; }
+.colonnes.deux .col { flex: 0 0 110px; }
+#r-type .v.d0 { font-size: 1.5rem; }
+#r-type .v.d1 { font-size: 1.1rem; }
+
+/* Courbe du poids */
+.courbe { width: 100%; height: auto; margin-top: 8px; }
+.courbe .grille { stroke: var(--bord); stroke-width: 1; }
+.courbe text { fill: var(--discret); font-size: 11px; }
+.courbe .moy { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.courbe .pt { fill: var(--discret); stroke: var(--fond); stroke-width: 2; }
+.pesees { width: 100%; margin-top: 18px; border-collapse: collapse; background: var(--carte); border-radius: var(--rayon); }
+.pesees td { padding: 12px var(--e2); border-bottom: 1px solid var(--bord); text-align: left; font-variant-numeric: tabular-nums; }
+.pesees tr:last-child td { border-bottom: 0; }
+.pesees td + td { text-align: right; }
+
+/* Bonhommes dans les listes */
+.exo .icone.visuel { width: 80px; }
+.exo .icone svg { width: 80px; height: 80px; display: block; }
+
+/* Première fois sur un exo : réglage du poids plus compact pour que tout tienne */
+.avant .poidsgrand { margin: var(--e1) 0; }
+.avant .poidsgrand + .gros { font-size: 1rem; margin: 0 0 var(--e1); }
+.avant .poidsgrand + .gros small { font-size: 1.35rem; }
+.avant .technique { margin: 0 0 var(--e1); font-size: var(--t-petit); }
+.avant .consigne { margin: var(--e1) 0; }
+
+/* Repos : resserré pour que les trois boutons tiennent sans défiler */
+.repos .cd { margin: var(--e1) 0 0; }
+.repos .chrono { font-size: 7rem; margin: 0; }
+.repos .consigne { margin: var(--e1) 0; }
+.repos .rangee { margin: var(--e1) 0; }
+.repos .rangee .btn { min-height: 52px; }
+
+/* Pas de « on y va » avant la fin du repos */
+html:not(.repos-fini) .repos [data-action="go"], html:not(.repos-fini) .attente [data-action="go"] { display: none; }
+.charge { font-family: var(--chiffres); font-size: 1.75rem; font-weight: 600; text-align: center; margin-bottom: var(--e1); }
+.pause { font-family: var(--chiffres); font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+/* Objectif rappelé sous l'animation pendant la série */
+.objectif { font-family: var(--chiffres); font-size: var(--t-bouton); font-weight: 600; text-align: center; margin-top: var(--e1); }
+/* Correction de la série faite, plus compacte que le réglage du poids */
+.changer .poidsgrand { margin: var(--e1) 0; }
+.changer .poidsgrand span { font-size: 2.25rem; }
+.changer .poidsgrand small { font-size: var(--t-base); }
