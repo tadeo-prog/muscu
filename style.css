@@ -216,7 +216,7 @@ html.repos-fini[data-theme="clair"] body::before { background: var(--fini); }
 .roulette::-webkit-scrollbar { display: none; }
 .roulette .pad { height: 88px; }
 .roulette .v { height: 44px; line-height: 44px; text-align: center; scroll-snap-align: center;
-  scroll-snap-stop: always; font-size: 1.25rem; color: var(--discret); }
+  scroll-snap-stop: normal; font-size: 1.25rem; color: var(--discret); }
 .roulette .v.d1 { font-size: 1.6rem; }
 .roulette .v.d0 { font-size: 2.4rem; font-weight: 700; color: var(--texte); }
 /* "reps" à droite du chiffre central de la roulette */
