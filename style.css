@@ -279,3 +279,34 @@ html.repos-fini .retirer { visibility: hidden; }
 .changer .poidsgrand { margin: var(--e1) 0; }
 .changer .poidsgrand span { font-size: 2.25rem; }
 .changer .poidsgrand small { font-size: var(--t-base); }
+
+/* ---------- Couleurs : un dégradé fixe par bloc (--sur-g = couleur du texte posé dessus) ---------- */
+[data-bloc="A"] { --g1: #1d4ed8; --g2: #0e7490; --sur-g: #fff; }
+[data-bloc="B"] { --g1: #6d28d9; --g2: #be185d; --sur-g: #fff; }
+[data-bloc="C"] { --g1: #fb923c; --g2: #facc15; --sur-g: #1c1000; }
+[data-bloc="perso"] { --g1: #334155; --g2: #64748b; --sur-g: #fff; }
+
+/* Accueil : cartes remplies, grande lettre, halo doux des trois couleurs */
+.bloc { background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--sur-g); min-height: 124px; }
+.bloc .lettre { background: none; font-size: 4.5rem; }
+.bloc .discret { color: inherit; }
+#app:has(.bloc) { background:
+  radial-gradient(60% 260px at 0 0, rgba(29, 78, 216, .22), transparent),
+  radial-gradient(60% 300px at 50% 0, rgba(190, 24, 93, .16), transparent),
+  radial-gradient(60% 260px at 100% 0, rgba(251, 146, 60, .22), transparent); }
+
+/* Présentation du bloc et séance : bouton principal et halo à la couleur du bloc (le vert du repos terminé passe avant) */
+html[data-bloc]:not([data-bloc=""]):not(.repos-fini) :is(.seance, .bilan, .bas) .btn:not(.secondaire) {
+  background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--sur-g); }
+html[data-bloc]:not([data-bloc=""]):not(.repos-fini) #app {
+  background: radial-gradient(90% 320px at 50% 0, color-mix(in srgb, var(--g1) 30%, transparent), transparent) no-repeat; }
+.reprise .carte[data-bloc] { background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--sur-g); }
+.reprise .carte[data-bloc] .discret { opacity: 1; }
+
+/* 3-2-1 : chiffres en dégradé, assez foncés sur fond clair et assez vifs sur fond noir */
+.compte { background: linear-gradient(135deg, var(--c1, var(--g1)), var(--c2, var(--g2)));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="clair"][data-bloc="C"] { --c1: #c2410c; --c2: #a16207; }
+:root[data-theme="sombre"][data-bloc="A"] { --c1: #60a5fa; --c2: #22d3ee; }
+:root[data-theme="sombre"][data-bloc="B"] { --c1: #a78bfa; --c2: #f472b6; }
+:root[data-theme="sombre"][data-bloc="perso"] { --c1: #94a3b8; --c2: #cbd5e1; }
