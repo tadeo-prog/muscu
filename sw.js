@@ -2,7 +2,7 @@
 // L'appli tourne toujours sur sa copie. Quand VERSION change, la nouvelle copie se télécharge à côté,
 // puis attend que tu appuies sur « Mettre à jour » (ou que tu fermes complètement l'appli).
 // IMPORTANT : changer VERSION à chaque modification de l'appli, sinon l'iPhone ne la voit pas.
-const VERSION = "2026-12-24.1";
+const VERSION = "2026-12-24.2";
 const CACHE = "muscu-" + VERSION;
 const FICHIERS = ["./", "index.html", "theme.js", "style.css", "app.js", "donnees.js", "reglages.js", "exercices.js", "progression.js",
   "rig.js", "rig.css", "anim.js", "exos-anim.js", "animations.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];

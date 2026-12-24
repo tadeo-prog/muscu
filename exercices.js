@@ -47,6 +47,21 @@ const EXERCICES = [
   { id: "squat-sumo",    nom: "Squat sumo",                     bloc: "C", muscle: "Jambes",   type: "compose",   series: 2, schema: ["cible", "echec"], reps: [8, 12],  repos: 180, max: 18, securite: true,  icone: "🤼" },
 ];
 
+// L'ordre des exos dans chaque bloc : déplace un id pour changer sa place.
+// Un exo ajouté à un bloc mais oublié ici passe à la fin.
+const ORDRE = {
+  A: ["dev-incline", "rdl", "curl-biceps", "dev-plat", "mollets", "curl-marteau", "ecarte"],
+  B: ["rowing-bucheron", "squat", "row-incline", "ext-triceps", "rowing-penche", "kickback", "pullover"],
+  C: ["dev-militaire", "fente-bulgare", "elev-laterale", "squat-sumo", "tirage-one-arm", "haussements", "oiseau"],
+};
+
+// « Je choisis mes exos » : le groupe de chaque muscle, pour ne pas enchaîner deux fois le même
+const GROUPES = {
+  "Pecs": "pecs", "Dos": "dos", "Haut du dos": "dos", "Biceps": "biceps", "Triceps": "triceps",
+  "Épaules": "epaules", "Épaules (côté)": "epaules", "Épaules (arrière)": "epaules", "Épaules arrière": "epaules",
+  "Trapèzes": "epaules", "Jambes": "jambes", "Ischios": "jambes", "Mollets": "jambes",
+};
+
 // Conseils affichés pendant la série (textes de CONSEILS-EXOS.md) et réglage du banc.
 // L'identifiant d'un conseil = numéro de l'exo + rang dans sa liste (ex. "6-2").
 const CONSEILS = {

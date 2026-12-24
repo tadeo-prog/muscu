@@ -313,10 +313,28 @@ function ecranChoix() {
 }
 
 // Présentation du bloc : le poids se règle maintenant juste avant chaque exo, pas ici
+// Alterne les groupes musculaires, gros exos (compose) d'abord
+function alterner(exos) {
+  const reste = [...exos].sort((a, b) => (a.type !== "compose") - (b.type !== "compose"));
+  const ordre = [];
+  let avant = null;
+  while (reste.length) {
+    const nb = {};
+    reste.forEach((e) => { nb[GROUPES[e.muscle]] = (nb[GROUPES[e.muscle]] || 0) + 1; });
+    let choix = reste.filter((e) => GROUPES[e.muscle] !== avant);
+    // un groupe majoritaire doit passer maintenant, sinon il finirait en double à la fin
+    const urgent = choix.filter((e) => nb[GROUPES[e.muscle]] * 2 > reste.length);
+    const e = urgent[0] || choix[0] || reste[0];
+    ordre.push(...reste.splice(reste.indexOf(e), 1));
+    avant = GROUPES[e.muscle];
+  }
+  return ordre;
+}
+
 function listeBloc(cle) {
-  return cle === "perso"
-    ? EXERCICES.filter((e) => donnees.perso.includes(e.id))
-    : EXERCICES.filter((e) => e.bloc === cle);
+  if (cle === "perso") return alterner(EXERCICES.filter((e) => donnees.perso.includes(e.id)));
+  const rang = (e) => (ORDRE[cle].indexOf(e.id) + 1) || 99;
+  return EXERCICES.filter((e) => e.bloc === cle).sort((a, b) => rang(a) - rang(b));
 }
 function ecranBloc(cle) {
   const liste = listeBloc(cle);
