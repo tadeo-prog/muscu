@@ -281,10 +281,10 @@ html.repos-fini .retirer { visibility: hidden; }
 .changer .poidsgrand small { font-size: var(--t-base); }
 
 /* ---------- Couleurs : un seul dégradé pour toute l'appli (change --g1 et --g2 pour en essayer un autre) ---------- */
-:root { --g1: #2563eb; --g2: #7c3aed; --sur-g: #fff; --degrade: linear-gradient(135deg, var(--g1), var(--g2)); }
+:root { --g1: #bae6fd; --g2: #38bdf8; --sur-g: #0b1220; --degrade: linear-gradient(135deg, var(--g1), var(--g2)); }
 /* Texte en dégradé (titre et 3-2-1) : plus clair sur fond noir pour rester lisible */
-:root { --c1: var(--g1); --c2: var(--g2); }
-:root[data-theme="sombre"] { --c1: #60a5fa; --c2: #a78bfa; }
+:root { --c1: #0284c7; --c2: #0369a1; }
+:root[data-theme="sombre"] { --c1: var(--g1); --c2: var(--g2); }
 
 .bloc, .reprise .carte:not(.stop), html:not(.repos-fini) .btn:not(.secondaire) { background: var(--degrade); color: var(--sur-g); }
 .reprise .carte .discret, .bloc .discret { color: inherit; opacity: 1; }
@@ -302,7 +302,7 @@ h1 { width: fit-content; }
   radial-gradient(60% 260px at 100% 0, rgba(251, 146, 60, .22), transparent); }
 /* Séance : halo léger en haut */
 html:not(.repos-fini) #app:has(.seance, .bilan) {
-  background: radial-gradient(90% 320px at 50% 0, color-mix(in srgb, var(--g1) 30%, transparent), transparent) no-repeat; }
+  background: radial-gradient(90% 320px at 50% 0, color-mix(in srgb, var(--g2) 30%, transparent), transparent) no-repeat; }
 
 /* Repos terminé : un vert en dégradé avec une lueur en haut, au lieu d'un aplat */
 html.repos-fini body { background:
