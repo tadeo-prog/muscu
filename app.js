@@ -207,7 +207,7 @@ function terminerSeance() {
 function ecranAccueil() {
   const S = seance();
   const reprise = S && S.phase !== "bilan" ? `
-    <div class="reprise"><button class="carte" data-action="reprendre" data-bloc="${S.bloc}">
+    <div class="reprise"><button class="carte" data-action="reprendre">
       <b>Reprendre la séance</b>
       <div>${S.bloc === "perso" ? "Ma séance" : BLOCS[S.bloc].nom} · exo ${Math.min(S.i + 1, S.ids.length)}/${S.ids.length}</div>
       <div class="discret">Tout est sauvegardé, le chrono continue</div>
@@ -689,7 +689,6 @@ function dessiner() {
   const [page, param] = location.hash.slice(1).split("/");
   let html;
   document.documentElement.classList.remove("repos-fini");
-  document.documentElement.dataset.bloc = page === "bloc" ? param : page === "seance" && seance() ? seance().bloc : ""; // couleur du bloc
   if (page === "bloc" && (BLOCS[param] || param === "perso")) html = ecranBloc(param);
   else if (page === "choix") html = ecranChoix();
   else if (page === "seance") html = ecranSeance();

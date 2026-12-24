@@ -203,7 +203,7 @@ html.repos-fini, html.repos-fini body { background: var(--fini); color: #fff; }
 /* En thème clair, l'heure et la batterie de l'iPhone restent écrites en blanc : bande sombre derrière */
 html[data-theme="clair"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0;
   height: env(safe-area-inset-top); background: #000; z-index: 20; }
-html.repos-fini[data-theme="clair"] body::before { background: var(--fini); }
+html.repos-fini[data-theme="clair"] body::before { background: #0f766e; }
 
 /* Roulette comme le réveil iPhone : bande au centre, les autres nombres s'estompent */
 .roulette-cadre { position: relative; width: 160px; margin: 10px auto; }
@@ -280,33 +280,31 @@ html.repos-fini .retirer { visibility: hidden; }
 .changer .poidsgrand span { font-size: 2.25rem; }
 .changer .poidsgrand small { font-size: var(--t-base); }
 
-/* ---------- Couleurs : un dégradé fixe par bloc (--sur-g = couleur du texte posé dessus) ---------- */
-[data-bloc="A"] { --g1: #1d4ed8; --g2: #0e7490; --sur-g: #fff; }
-[data-bloc="B"] { --g1: #6d28d9; --g2: #be185d; --sur-g: #fff; }
-[data-bloc="C"] { --g1: #fb923c; --g2: #facc15; --sur-g: #1c1000; }
-[data-bloc="perso"] { --g1: #334155; --g2: #64748b; --sur-g: #fff; }
+/* ---------- Couleurs : un seul dégradé pour toute l'appli (change --g1 et --g2 pour en essayer un autre) ---------- */
+:root { --g1: #2563eb; --g2: #7c3aed; --sur-g: #fff; --degrade: linear-gradient(135deg, var(--g1), var(--g2)); }
+/* Texte en dégradé (titre et 3-2-1) : plus clair sur fond noir pour rester lisible */
+:root { --c1: var(--g1); --c2: var(--g2); }
+:root[data-theme="sombre"] { --c1: #60a5fa; --c2: #a78bfa; }
 
-/* Accueil : cartes remplies, grande lettre, halo doux des trois couleurs */
-.bloc { background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--sur-g); min-height: 124px; }
+.bloc, .reprise .carte:not(.stop), html:not(.repos-fini) .btn:not(.secondaire) { background: var(--degrade); color: var(--sur-g); }
+.reprise .carte .discret, .bloc .discret { color: inherit; opacity: 1; }
+h1, .compte { background: linear-gradient(135deg, var(--c1), var(--c2));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 { width: fit-content; }
+.seance h1, .bilan h1 { margin-left: 0; }
+
+/* Accueil : cartes remplies, grande lettre, halo doux */
+.bloc { min-height: 124px; }
 .bloc .lettre { background: none; font-size: 4.5rem; }
-.bloc .discret { color: inherit; }
 #app:has(.bloc) { background:
   radial-gradient(60% 260px at 0 0, rgba(29, 78, 216, .22), transparent),
   radial-gradient(60% 300px at 50% 0, rgba(190, 24, 93, .16), transparent),
   radial-gradient(60% 260px at 100% 0, rgba(251, 146, 60, .22), transparent); }
-
-/* Présentation du bloc et séance : bouton principal et halo à la couleur du bloc (le vert du repos terminé passe avant) */
-html[data-bloc]:not([data-bloc=""]):not(.repos-fini) :is(.seance, .bilan, .bas) .btn:not(.secondaire) {
-  background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--sur-g); }
-html[data-bloc]:not([data-bloc=""]):not(.repos-fini) #app {
+/* Séance : halo léger en haut */
+html:not(.repos-fini) #app:has(.seance, .bilan) {
   background: radial-gradient(90% 320px at 50% 0, color-mix(in srgb, var(--g1) 30%, transparent), transparent) no-repeat; }
-.reprise .carte[data-bloc] { background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--sur-g); }
-.reprise .carte[data-bloc] .discret { opacity: 1; }
 
-/* 3-2-1 : chiffres en dégradé, assez foncés sur fond clair et assez vifs sur fond noir */
-.compte { background: linear-gradient(135deg, var(--c1, var(--g1)), var(--c2, var(--g2)));
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root[data-theme="clair"][data-bloc="C"] { --c1: #c2410c; --c2: #a16207; }
-:root[data-theme="sombre"][data-bloc="A"] { --c1: #60a5fa; --c2: #22d3ee; }
-:root[data-theme="sombre"][data-bloc="B"] { --c1: #a78bfa; --c2: #f472b6; }
-:root[data-theme="sombre"][data-bloc="perso"] { --c1: #94a3b8; --c2: #cbd5e1; }
+/* Repos terminé : un vert en dégradé avec une lueur en haut, au lieu d'un aplat */
+html.repos-fini body { background:
+  radial-gradient(120% 50% at 50% 0, rgba(110, 231, 183, .28), transparent 70%),
+  linear-gradient(170deg, #0f766e 0%, #15803d 60%, #166534 100%) fixed; }
