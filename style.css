@@ -128,28 +128,42 @@ button:active, label.btn:active { transform: scale(.97); opacity: .8; }
 .gros { font-size: clamp(3.5rem, 18vw, 4.75rem); font-weight: 700; letter-spacing: -.02em; margin: var(--e2) 0 var(--e1); line-height: 1.05; }
 .gros small { font-size: 1.75rem; font-weight: 600; color: var(--discret); }
 .banc { color: var(--discret); font-size: var(--t-petit); margin: 0; }
-/* Avant la série : l'animation rétrécit pour que tout tienne, même avec un nom d'exo sur deux lignes */
-#app:has(.avant) { padding-bottom: calc(env(safe-area-inset-bottom) + 48px); }
-.avant { display: flex; flex-direction: column;
-  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 64px); }
-.avant .anim { flex: 1 1 0; height: auto; min-height: 120px; max-height: 330px; margin: var(--e1) 0; }
-
-/* Pendant la série : l'animation prend la place qui reste, le reste est en bas */
+/* Avant et pendant : une colonne qui tient dans l'écran ; seule l'animation rétrécit */
+#app:has(.avant), #app:has(.serie) { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); }
 #app:has(.serie) { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
-.serie { display: flex; flex-direction: column;
-  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px); }
-.serie .anim { flex: 1; height: auto; max-height: none; min-height: 0; margin: 0; border-radius: var(--rayon-carte); }
-.serie .chrono { margin: 28px 0 var(--e3); }
+.avant, .serie { display: flex; flex-direction: column; }
+.avant { min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 56px); }
+.serie { height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px); }
+.avant .anim { flex: 1 1 0; height: auto; min-height: 60px; max-height: 320px; margin: var(--e1) 0; }
+.serie .anim { flex: 1 1 0; height: auto; max-height: none; min-height: 0; margin: 0; }
+.serie .chrono { margin: var(--e2) 0; }
+.avant .titre, .serie .titre { font-size: 1.5rem; margin: 0; }
+.avant > .btn, .serie > .btn { flex: none; }
+
+/* Où j'en suis */
+.ouj { font-size: 1.25rem; margin-top: 4px; }
+.ouj span { color: var(--discret); font-size: var(--t-petit); }
+/* Reps (en très gros), numéro de série et poids */
+.cible { font-family: var(--chiffres); font-size: 1.35rem; font-weight: 600; margin: var(--e1) 0; line-height: 1.2; }
+.cible b { font-size: 2.25rem; }
+
+/* Le repos, en gros sur la page « Avant » */
+.pause-titre { font-size: var(--t-petit); font-weight: 700; margin-top: var(--e1); }
+.pause-chrono { font-family: var(--chiffres); font-variant-numeric: tabular-nums; font-size: 4.5rem; font-weight: 700; line-height: 1.05; }
+.quatre { display: flex; gap: 6px; }
+.quatre .btn { flex: 1; min-height: 44px; padding: 8px 0; font-size: var(--t-base); }
+.ressentis.petits { margin-top: 6px; }
+.seance > .ressentis.petits { margin: var(--e2) 0 var(--e3); }
+.ressentis.petits .btn { min-height: 40px; padding: 8px 4px; font-size: var(--t-base); }
+.attente .quatre + .ressentis .btn.secondaire { opacity: .75; }
+.liens { display: flex; justify-content: center; gap: var(--e3); }
+.liens .lien { padding: 8px 12px; }
+
 /* Conseil : loin du bouton, pour ne pas l'appuyer en double-tapant */
 .conseil { margin: var(--e2) 0 0; padding: 14px 8px; min-height: 4.5em; color: var(--conseil); font-size: var(--t-petit); line-height: 1.4;
   cursor: pointer; -webkit-user-select: none; user-select: none; }
 .conseil.favori { color: var(--conseil-favori); }
 .conseil.favori::after { content: "\00a0★"; }
-
-/* Repos */
-.repos .cd { margin-top: var(--e3); }
-.repos .chrono { font-size: 7.5rem; margin: var(--e1) 0; }
-.cd { height: 2.4rem; font-size: 2rem; font-weight: 700; margin: 6px 0; }
 
 /* « Reprendre la séance » (action principale) avec « Arrêter » à droite */
 .reprise { display: flex; gap: 8px; align-items: stretch; margin-bottom: 4px; }
@@ -158,10 +172,9 @@ button:active, label.btn:active { transform: scale(.97); opacity: .8; }
 .reprise .stop { width: auto; flex: none; text-align: center; font-weight: 700; background: var(--carte); color: var(--accent); padding: 18px 14px; }
 
 /* Liste d'échauffement */
-.echauffement { list-style: none; padding: 0; margin: var(--e2) 0 var(--e3); font-size: 1.15rem;
-  background: var(--carte); border-radius: var(--rayon); }
-.echauffement li { padding: var(--e2); }
-.echauffement li + li { border-top: .5px solid var(--bord); }
+.echauffement { list-style: none; padding: 0; margin: var(--e2) 0 var(--e3); font-size: 1.15rem; }
+.echauffement li { padding: var(--e3) var(--e2); margin-bottom: 12px; background: var(--carte); border-radius: var(--rayon); }
+.seance .discretchrono { font-size: 2rem; color: var(--discret); margin: var(--e1) 0; }
 
 /* Bandeau « Mettre à jour » et rappel d'export */
 .bandeau { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--carte);
@@ -250,26 +263,18 @@ html.repos-fini[data-theme="clair"] body::before { background: var(--fini); }
 .exo .icone.visuel { width: 80px; }
 .exo .icone svg { width: 80px; height: 80px; display: block; }
 
-/* Première fois sur un exo : réglage du poids plus compact pour que tout tienne */
-.avant .poidsgrand { margin: var(--e1) 0; }
-.avant .poidsgrand + .gros { font-size: 1rem; margin: 0 0 var(--e1); }
-.avant .poidsgrand + .gros small { font-size: 1.35rem; }
-.avant .technique { margin: 0 0 var(--e1); font-size: var(--t-petit); }
-.avant .consigne { margin: var(--e1) 0; }
+/* Première fois sur un exo : réglage du poids compact pour que tout tienne */
+.avant .poidsgrand { margin: 4px 0 var(--e1); }
+.avant .poidsgrand button { width: 52px; height: 52px; }
+.avant .poidsgrand span { font-size: 2.5rem; }
+.avant .technique { margin: 0; font-size: var(--t-petit); }
+.avant .info { margin: 0; }
+.avant .consigne { margin: 4px 0; font-size: var(--t-petit); }
 
-/* Repos : resserré pour que les trois boutons tiennent sans défiler */
-.repos .cd { margin: var(--e1) 0 0; }
-.repos .chrono { font-size: 7rem; margin: 0; }
-.repos .consigne { margin: var(--e1) 0; }
-.repos .rangee { margin: var(--e1) 0; }
-.repos .rangee .btn { min-height: 52px; }
-
-/* Pas de « on y va » avant la fin du repos */
-html:not(.repos-fini) .repos [data-action="go"], html:not(.repos-fini) .attente [data-action="go"] { display: none; }
+/* Pendant le repos : pas de « on y va » (sa place reste, rien ne saute). Terminé : plus de « − » */
+html:not(.repos-fini) .attente [data-action="go"] { visibility: hidden; }
+html.repos-fini .retirer { visibility: hidden; }
 .charge { font-family: var(--chiffres); font-size: 1.75rem; font-weight: 600; text-align: center; margin-bottom: var(--e1); }
-.pause { font-family: var(--chiffres); font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
-/* Objectif rappelé sous l'animation pendant la série */
-.objectif { font-family: var(--chiffres); font-size: var(--t-bouton); font-weight: 600; text-align: center; margin-top: var(--e1); }
 /* Correction de la série faite, plus compacte que le réglage du poids */
 .changer .poidsgrand { margin: var(--e1) 0; }
 .changer .poidsgrand span { font-size: 2.25rem; }

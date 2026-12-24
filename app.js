@@ -136,7 +136,8 @@ function validerSerie(reps, ressenti, cotes = null) {
     reps, ressenti: typeSerie(e, S.s) === "cible" ? ressenti || "bien" : null,
     bonus: S.s >= (S.nbPrevu || S.nb)[e.id], poids: donnees.poids[e.id], duree: S.duree, reposPrevu: null, reposReel: null });
   S.s++;
-  if (S.s < S.nb[e.id]) { S.phase = "repos"; S.t0 = Date.now(); S.ajout = 0; }
+  S.ajout = 0; // le repos repart à zéro après chaque série
+  if (S.s < S.nb[e.id]) { S.phase = "avant"; S.t0 = Date.now(); }
   else exoSuivant();
 }
 
@@ -149,10 +150,18 @@ function derniereSerie(S) {
   return null;
 }
 
-// Repos encore à faire avant la 1re série d'un nouvel exo : celui de l'exo qu'on vient de finir. null = pas d'attente
-function attente(S) {
-  const faite = S.s === 0 && derniereSerie(S);
-  return faite ? faite.e.repos - sec(S.t0) : null;
+// Repos restant avant la prochaine série (négatif = dépassé). Sa durée : celle de l'exo qu'on vient de faire.
+// null = pas de repos (aucune série faite). t0 = fin de la dernière série, ajout = les + et − appuyés.
+function resteRepos(S) {
+  const faite = derniereSerie(S);
+  return faite ? faite.e.repos + S.ajout - sec(S.t0) : null;
+}
+const reposFini = (reste) => reste < 0.05;
+
+// − / + pendant le repos : jamais sous 0 ; une fois terminé, + repart de maintenant
+function ajusterRepos(S, n) {
+  const reste = resteRepos(S);
+  if (reste !== null) S.ajout += Math.max(0, Math.max(0, reste) + n) - reste;
 }
 
 function serieBonus() {
@@ -161,7 +170,7 @@ function serieBonus() {
   while (j >= 0 && S.res[S.ids[j]].length === 0) j--;
   if (j < 0) return;
   S.i = j; S.nb[S.ids[j]]++; S.s = S.nb[S.ids[j]] - 1;
-  S.phase = "repos"; S.ajout = 0;
+  S.phase = "avant"; S.ajout = 0; // le repos court depuis la fin de la dernière série
 }
 
 function terminerSeance() {
@@ -386,14 +395,21 @@ function technique(e) {
     + (n ? `<div class="technique">${REGLAGES.techniques[n - 1]}</div>` : "");
 }
 
-// En haut de "Changer" : corriger la série qu'on vient de faire (notée "Bien" et au nombre prévu par défaut)
+// Les textes affichés ; dans les données les valeurs restent facile / bien / afond
+const RESSENTIS = [["facile", "Facile", "4+"], ["bien", "Normal", "2-3"], ["afond", "Difficile", "0-1"]];
+function boutonsRessenti(serie, avecReserve = false) {
+  if (!serie || serie.type !== "cible") return "";
+  return `<div class="ressentis${avecReserve ? "" : " petits"}">${RESSENTIS.map(([r, nom, reste]) =>
+    `<button class="btn ${serie.ressenti === r ? "" : "secondaire"}" data-action="ressenti" data-r="${r}">${nom}${avecReserve ? `<small>${reste} en réserve</small>` : ""}</button>`).join("")}</div>`;
+}
+
+// En haut de "Changer" : corriger la série qu'on vient de faire (notée "Normal" et au nombre prévu par défaut)
 function blocSerieFaite({ e, serie }) {
   const compteur = (cle, titre) => `<div class="poidsgrand"><button data-action="reps" data-cote="${cle}" data-n="-1">−</button>
     <span><b>${serie[cle]}</b> <small>${titre}</small></span><button data-action="reps" data-cote="${cle}" data-n="1">+</button></div>`;
-  const choix = (r, nom, reste) => `<button class="btn ${serie.ressenti === r ? "" : "secondaire"}" data-action="ressenti" data-r="${r}">${nom}<small>${reste} en réserve</small></button>`;
   return `<div class="info">Série faite : ${e.nom}</div>
     ${serie.gauche === undefined ? compteur("reps", "reps") : compteur("gauche", "gauche") + compteur("droite", "droite")}
-    ${serie.type === "cible" ? `<div class="ressentis">${choix("facile", "Facile", "4+")}${choix("bien", "Bien", "2-3")}${choix("afond", "À fond", "0-1")}</div>` : ""}`;
+    ${boutonsRessenti(serie, true)}`;
 }
 
 // Écran "Changer" : la série faite, puis 4 roulettes pour la suivante (e = null quand il n'y a plus d'exo)
@@ -443,6 +459,7 @@ function ecranSeance() {
     const aBonus = S.ids.some((id) => S.res[id].length);
     return `<div class="seance"><div class="titre">Dernier exo terminé</div>
       <p class="info">Il n'y a plus d'exo. Tu peux faire une série bonus (facultative) ou terminer.</p>
+      ${boutonsRessenti((derniereSerie(S) || {}).serie)}
       ${aBonus ? '<button class="btn secondaire" data-action="bonus">Série bonus sur le dernier exo</button>' : ""}
       <div style="height:12px"></div>
       <button class="btn" data-action="fini-seance">Terminer la séance</button>
@@ -454,7 +471,7 @@ function ecranSeance() {
   if (S.phase === "echauffement") {
     return `<div class="seance"><div class="titre">Échauffement</div>
       <div class="info">3 à 4 minutes, à ton rythme, sans charge</div>
-      <div class="chrono" id="chrono">${fmt(sec(S.t0))}</div>
+      <div class="chrono discretchrono" id="chrono">${fmt(sec(S.t0))}</div>
       <ul class="echauffement">${ECHAUFFEMENTS[S.bloc].map((l) => `<li>${l}</li>`).join("")}</ul>
       <button class="btn" data-action="echauffe">C'est bon</button>
       <button class="lien" data-action="passer-echauffement">Passer</button></div>`;
@@ -475,28 +492,38 @@ function ecranSeance() {
   // Animation de l'exo
   const anim = `<div class="anim">${visuel(e)}</div>`;
   const kg = donnees.poids[e.id] || PAS_POIDS;
-  const repsTexte = t === "cible" ? `${repsCible(e)} reps` : "à l'échec";
+  const repsTexte = t === "cible" ? `${repsCible(e)} reps` : "À l'échec";
+  // La ligne qu'on lit à bout de bras : reps, numéro de série, poids
+  const cible = (poids) => `<div class="cible"><b>${repsTexte}</b> · série ${S.s + 1}/${nb}${poids ? ` · ${kg} kg` : ""}</div>`;
 
   if (S.phase === "avant") {
-    const premiere = S.s === 0, reste = attente(S);
-    // Poids connu : l'appli l'annonce, tu ne choisis rien. Seule la toute 1re fois, tu donnes ton poids de départ.
+    const premiere = S.s === 0, reste = resteRepos(S);
+    // Poids connu : l'appli l'annonce. Seule la toute 1re fois, tu donnes ton poids de départ.
     const centre = !donnees.poids[e.id] && premiere
-      ? `<div class="info">Première fois sur cet exo : ton poids de départ ?</div>
-         <div class="poidsgrand"><button data-action="moins" data-id="${e.id}">−</button><span id="pw">${kg} kg</span><button data-action="plus" data-id="${e.id}">+</button></div>
-         <div class="gros"><small>${repsTexte}</small></div>`
-      : `<div class="gros">${t === "cible" ? repsTexte : "À l'échec"}</div><div class="charge">avec ${kg} kg</div>`;
+      ? `${cible(false)}<div class="info">Première fois sur cet exo : ton poids de départ ?</div>
+         <div class="poidsgrand"><button data-action="moins" data-id="${e.id}">−</button><span id="pw">${kg} kg</span><button data-action="plus" data-id="${e.id}">+</button></div>`
+      : cible(true);
+    const bouton = (n, texte) => `<button class="btn secondaire${n < 0 ? " retirer" : ""}" data-action="plus-repos" data-n="${n}">${texte}</button>`;
+    const repos = reste === null ? "" : `<div class="pause">
+        <div class="pause-titre" id="msg">Repos</div>
+        <div class="pause-chrono" id="chrono">${fmt(Math.max(0, Math.ceil(reste)))}</div>
+        <div class="quatre">${bouton(-30, "−30 s")}${bouton(-10, "−10 s")}${bouton(10, "+10 s")}${bouton(30, "+30 s")}</div>
+        ${boutonsRessenti(derniereSerie(S).serie)}
+      </div>`;
     const banc = CONSEILS[e.id].banc ? `<div class="banc">Banc : ${CONSEILS[e.id].banc}</div>` : "";
-    return `<div class="seance avant${reste === null ? "" : " attente"}">${entete}
-      ${reste === null ? "" : `<div class="pause">Repos : <span id="chrono">${fmt(Math.max(0, Math.ceil(reste)))}</span></div>`}
+    return `<div class="seance avant${reste === null ? "" : " attente"}">
+      <div class="titre">${e.nom}</div>
+      <div class="ouj"><b>${premiere ? "1re série" : `${S.s + 1}e série de cet exo`}</b> <span>· exo ${S.i + 1}/${S.ids.length}</span></div>
+      ${repos}
       ${anim}
       ${centre}
+      <button class="btn" data-action="go">C'est bon, on y va</button>
       ${banc}
       ${consigne(e, S)}
       ${conseilSerie(e, S) ? `<div class="consigne">${conseilSerie(e, S)}</div>` : ""}
       ${technique(e)}
-      <button class="btn" data-action="go">C'est bon, on y va</button>
-      <button class="lien" data-action="changer">Changer</button>
-      ${premiere ? '<button class="lien" data-action="sauter-exo">Sauter l\'exo</button>' : ""}
+      <div class="liens"><button class="lien" data-action="changer">Changer</button>
+      ${premiere ? '<button class="lien" data-action="sauter-exo">Sauter l\'exo</button>' : ""}</div>
       </div>`;
   }
 
@@ -504,11 +531,12 @@ function ecranSeance() {
     return `<div class="seance">${entete}<div class="compte" id="compte">3</div></div>`;
   }
 
-  // Pendant la série : écran épuré (animation, chrono, bouton, une ligne de conseil)
+  // Pendant la série : nom, chrono, animation, objectif, bouton, une ligne de conseil
   if (S.phase === "serie") {
-    return `<div class="seance serie">${anim}
-      <div class="objectif">${t === "cible" ? repsTexte : "À l'échec"} avec ${kg} kg<br>Série ${S.s + 1}/${nb}${e.unilateral ? " · chaque côté" : ""}</div>
+    return `<div class="seance serie"><div class="titre">${e.nom}</div>
       <div class="chrono" id="chrono">${fmt(sec(S.t0))}</div>
+      ${anim}
+      ${cible(true)}${e.unilateral ? '<div class="info">de chaque côté</div>' : ""}
       <button class="btn" data-action="fini">C'est bon, j'ai fini</button>
       ${ligneConseil(e, S)}</div>`;
   }
@@ -523,19 +551,6 @@ function ecranSeance() {
       <button class="btn" data-action="valider">Valider</button></div>`;
   }
 
-  if (S.phase === "repos") {
-    return `<div class="seance repos"><div class="info">Repos · prochaine série : ${typeSerie(e, S.s) === "cible" ? repsCible(e) + " reps" : "à l'échec"} · ${donnees.poids[e.id]} kg</div>
-      <div class="cd" id="cd"></div>
-      <div class="chrono" id="chrono">${fmt(e.repos)}</div>
-      <div class="titre" id="msg">&nbsp;</div>
-      <div class="rangee"><button class="btn secondaire" data-action="plus-repos" data-n="10">+10 s</button>
-        <button class="btn secondaire" data-action="plus-repos" data-n="30">+30 s</button></div>
-      ${consigne(e, S)}
-      ${conseilSerie(e, S) ? `<div class="consigne">${conseilSerie(e, S)}</div>` : ""}
-      ${technique(e)}
-      <button class="btn" data-action="go">C'est bon, on y va</button>
-      <div class="rangee"><button class="btn secondaire" data-action="changer">Changer</button></div></div>`;
-  }
   return "";
 }
 
@@ -681,10 +696,14 @@ function tic() {
   const T = (id, txt) => { const n = document.getElementById(id); if (n && n.textContent !== txt) n.textContent = txt; };
 
   if (S.phase === "echauffement") T("chrono", fmt(sec(S.t0)));
-  else if (S.phase === "avant" && attente(S) !== null) {
-    const reste = attente(S);
-    T("chrono", reste > 0 ? fmt(Math.ceil(reste)) : "terminé");
-    document.documentElement.classList.toggle("repos-fini", reste <= 0);
+  else if (S.phase === "avant") {
+    const reste = resteRepos(S);
+    if (reste === null) return;
+    const fini = reposFini(reste);
+    // les 3 dernières secondes : 3, 2, 1 en grand
+    T("chrono", fini ? "+" + fmt(-reste) : reste <= 3 ? String(Math.ceil(reste)) : fmt(Math.ceil(reste)));
+    T("msg", fini ? "Repos terminé" : "Repos");
+    document.documentElement.classList.toggle("repos-fini", fini);
   }
   else if (S.phase === "compte") {
     const ms = Date.now() - S.t0;
@@ -692,20 +711,6 @@ function tic() {
     T("compte", String(3 - Math.floor(ms / 1000)));
   }
   else if (S.phase === "serie") T("chrono", fmt(sec(S.t0)));
-  else if (S.phase === "repos") {
-    const restant = e.repos + S.ajout - sec(S.t0);
-    if (restant > 0) {
-      T("chrono", fmt(Math.ceil(restant)));
-      T("cd", restant <= 3 ? String(Math.ceil(restant)) : "");
-      T("msg", "\u00a0");
-      document.documentElement.classList.remove("repos-fini");
-    } else {
-      T("chrono", "+" + fmt(-restant));
-      T("cd", "");
-      T("msg", "Repos terminé");
-      document.documentElement.classList.add("repos-fini");
-    }
-  }
 }
 setInterval(tic, 200);
 
@@ -758,17 +763,17 @@ $app.addEventListener("click", (ev) => {
     case "echauffe": S.phase = "legere"; redessiner = true; break;
     case "passer-echauffement": case "legere-faite": S.phase = "avant"; S.t0 = Date.now(); redessiner = true; break;
 
-    case "go":
-      if (S.phase === "avant") {
-        const e = exoCourant();
-        donnees.poids[e.id] = donnees.poids[e.id] || PAS_POIDS;
-        if (S.s === 0 && S.i > 0) S.trans[e.id] = Math.round(sec(S.t0)); // temps de changement mesuré
-      } else if (S.phase === "repos") {
-        const e = exoCourant(), dernier = S.res[e.id][S.res[e.id].length - 1];
-        dernier.reposPrevu = e.repos + S.ajout;
-        dernier.reposReel = Math.round(sec(S.t0)); // prévu + ajouts + dépassement
-      }
+    case "go": {
+      const e = exoCourant(), reste = resteRepos(S);
+      if (reste !== null && !reposFini(reste)) return; // le repos ne se saute pas
+      donnees.poids[e.id] = donnees.poids[e.id] || PAS_POIDS;
+      const dernier = S.res[e.id][S.res[e.id].length - 1];
+      if (dernier) { // entre deux séries du même exo : repos prévu et repos réel (avec le dépassement)
+        dernier.reposPrevu = Math.round(e.repos + S.ajout);
+        dernier.reposReel = Math.round(sec(S.t0));
+      } else if (S.i > 0) S.trans[e.id] = Math.round(sec(S.t0)); // temps de changement mesuré
       S.phase = "compte"; S.t0 = Date.now(); redessiner = true; break;
+    }
     case "fini": {
       const e = exoCourant(), n = repsCible(e);
       S.duree = Math.round(sec(S.t0));
@@ -798,7 +803,7 @@ $app.addEventListener("click", (ev) => {
       el.parentNode.querySelector("b").textContent = serie[cle];
       return;
     }
-    case "plus-repos": S.ajout += Number(n); break;
+    case "plus-repos": ajusterRepos(S, Number(n)); sauver(); tic(); return;
     case "sauter-exo": {
       const t0 = S.t0;
       exoSuivant();
@@ -829,6 +834,9 @@ $app.addEventListener("change", (ev) => {
   sauver();
   const y = window.scrollY; afficher(); window.scrollTo(0, y);
 });
+
+// Une séance commencée avec l'ancienne version, restée sur l'écran de repos : le repos continue sur la page « Avant »
+if (donnees.seance && donnees.seance.phase === "repos") { donnees.seance.phase = "avant"; sauver(); }
 
 // Une séance restée sur l'ancien écran « Change de côté » reprend pendant la série
 if (donnees.seance && donnees.seance.phase === "change") { donnees.seance.phase = "serie"; sauver(); }
